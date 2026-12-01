@@ -10,9 +10,9 @@
 /*
 VOICE: herramienta de oficina, directa, sin adornos, para cualquiera en el teléfono.
 IDEA: una carpeta manila de despacho donde se apilan factura, guía y conduce.
-PICTURE: la propia herramienta: la carpeta con los juegos apilados y su estado.
-COLOUR and TYPE: manila #e9d3a0 de fondo, tinta #1d1a16, sello rojo #c2361f. Archivo.
-LAYOUT: una columna tranquila: semana, adjuntar, juegos, botón grande.
+PICTURE: la propia herramienta: los juegos con miniaturas, que se reordenan arrastrando.
+COLOUR and TYPE: manila de fondo, tinta oscura, sello rojo como acento. Archivo.
+LAYOUT: una columna tranquila: semana, adjuntar, revisar/ordenar, botón grande.
 */
 :root{color-scheme:light dark;
   --bg:light-dark(#efe2bf,#1b1813);
@@ -22,18 +22,19 @@ LAYOUT: una columna tranquila: semana, adjuntar, juegos, botón grande.
   --line:light-dark(#d9c79c,#3d352a);
   --stamp:light-dark(#c2361f,#f0705a);
   --ok:light-dark(#2f6b3a,#7fcf8d);
-  --warn:light-dark(#9a5b00,#f2b356)}
+  --warn:light-dark(#9a5b00,#f2b356);
+  --paper:light-dark(#ffffff,#f4efe4)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
 
-.wrap{max-width:720px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,14px) 64px}
+.wrap{max-width:760px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,14px) 64px}
 h1{font-size:clamp(28px,6vw,40px);line-height:1.05;margin:0 0 6px;font-weight:800;text-wrap:balance}
 .sub{color:var(--muted);margin:0 0 24px}
 
 /* carpeta */
-.folder{position:relative;background:var(--card);border:1px solid var(--line);border-radius:4px 14px 14px 14px;padding:22px clamp(16px,3vw,28px);box-shadow:0 10px 0 -4px var(--line),0 18px 30px -18px rgba(0,0,0,.35)}
+.folder{position:relative;background:var(--card);border:1px solid var(--line);border-radius:4px 14px 14px 14px;padding:22px clamp(14px,3vw,28px);box-shadow:0 10px 0 -4px var(--line),0 18px 30px -18px rgba(0,0,0,.35)}
 .folder::before{content:"";position:absolute;top:-16px;left:-1px;width:150px;height:17px;background:var(--card);border:1px solid var(--line);border-bottom:0;border-radius:10px 10px 0 0}
 
 .step{padding:18px 0;border-bottom:1px dashed var(--line)}
@@ -52,43 +53,61 @@ h1{font-size:clamp(28px,6vw,40px);line-height:1.05;margin:0 0 6px;font-weight:80
 .drop input{position:absolute;width:1px;height:1px;opacity:0}
 .drop:focus-within{outline:3px solid var(--stamp);outline-offset:2px}
 
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 18px;border-radius:10px;border:2px solid var(--ink);background:transparent;color:var(--ink);font:600 16px Archivo,sans-serif;cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;border-radius:10px;border:2px solid var(--ink);background:transparent;color:var(--ink);font:600 15px Archivo,sans-serif;cursor:pointer;text-decoration:none}
 .btn:focus-visible{outline:3px solid var(--stamp);outline-offset:2px}
 .btn.main{width:100%;background:var(--stamp);border-color:var(--stamp);color:#fff;font-size:18px;font-weight:800;min-height:56px}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
 
-/* juegos */
-.sets{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-.set{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:10px}
-.num{grid-row:span 2;font-weight:800;font-size:20px;font-variant-numeric:tabular-nums}
-.docs{display:flex;flex-wrap:wrap;gap:6px}
-.chip{font-size:13px;padding:3px 9px;border-radius:99px;border:1px solid currentColor;white-space:nowrap}
-.chip.ok{color:var(--ok)}
-.chip.no{color:var(--stamp);border-style:dashed}
-.fname{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+/* juegos con vista previa */
+.sets{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.set{border:1px solid var(--line);border-radius:12px;padding:10px 12px 12px;background:var(--card)}
+.set-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.grip{cursor:grab;touch-action:none;user-select:none;font-size:20px;line-height:1;padding:8px 6px;color:var(--muted);border-radius:6px}
+.grip:active{cursor:grabbing}
+.pos{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.num{font-weight:800;font-size:19px;font-variant-numeric:tabular-nums}
+.set-head .sp{flex:1}
+.mini{width:36px;height:36px;padding:0;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink);font-size:16px;cursor:pointer}
+.mini:focus-visible{outline:3px solid var(--stamp)}
+
+.docs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.doc{position:relative;display:flex;flex-direction:column;gap:6px;cursor:grab;touch-action:none;user-select:none}
+.doc .ord{position:absolute;top:6px;left:6px;z-index:1;background:var(--ink);color:var(--card);font-size:12px;font-weight:800;border-radius:99px;min-width:22px;height:22px;display:grid;place-items:center;padding:0 6px}
+.thumb{aspect-ratio:0.72;border:1px solid var(--line);border-radius:6px;background:var(--paper);overflow:hidden;display:grid;place-items:center;box-shadow:0 4px 10px -6px rgba(0,0,0,.35)}
+.thumb img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
+.thumb .ld{font-size:12px;color:#8a7f6a}
+.cap{display:flex;justify-content:space-between;gap:6px;font-size:13px}
+.cap b{font-weight:600}
+.cap span{color:var(--muted);white-space:nowrap}
+.doc.miss{cursor:default}
+.doc.miss .thumb{background:transparent;border:2px dashed var(--stamp);color:var(--stamp);font-size:13px;font-weight:600;box-shadow:none}
+.ghost{opacity:.35}
+.drag{transform:rotate(1.5deg)}
 .empty{color:var(--muted);text-align:center;padding:14px 0}
+.total{margin:12px 0 0;font-size:14px;color:var(--muted)}
 
 .msgs{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:6px}
-.msgs li{font-size:14px;padding:8px 12px;border-radius:8px;background:color-mix(in srgb,var(--warn) 12%,transparent);color:var(--ink);border-left:4px solid var(--warn)}
+.msgs li{font-size:14px;padding:8px 12px;border-radius:8px;background:color-mix(in srgb,var(--warn) 12%,transparent);border-left:4px solid var(--warn)}
 .status{margin:12px 0 0;font-size:15px;min-height:1.5em}
 .status.ok{color:var(--ok);font-weight:600}
 .status.err{color:var(--stamp);font-weight:600}
 .fallback{display:none;margin-top:10px}
 .foot{color:var(--muted);font-size:13px;margin-top:22px;text-align:center}
+@media (max-width:420px){.docs{gap:6px}.cap span{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <h1>Unir factura, guía y conduce</h1>
-  <p class="sub">Adjunta los PDFs de la semana y descarga un solo archivo listo para enviar.</p>
+  <p class="sub">Adjunta los PDFs de la semana, revisa el orden y descarga un solo archivo.</p>
 
   <div class="folder">
     <div class="step">
       <label class="lbl" for="semana">1. Número de semana</label>
       <div class="week"><span>PALACIOS #</span><input id="semana" type="number" inputmode="numeric" min="1" max="53" placeholder="39"></div>
-      <p class="hint" id="semHint">Se completa solo si la factura dice “SEMANA”.</p>
+      <p class="hint">Se completa solo si la factura dice “SEMANA”.</p>
     </div>
 
     <div class="step">
@@ -102,15 +121,18 @@ h1{font-size:clamp(28px,6vw,40px);line-height:1.05;margin:0 0 6px;font-weight:80
     </div>
 
     <div class="step">
-      <span class="lbl">3. Revisar juegos</span>
+      <span class="lbl">3. Revisar y ordenar</span>
+      <p class="hint" style="margin:0 0 12px">Arrastra un juego desde ⠿ para moverlo, o arrastra una miniatura para cambiar el orden dentro del juego. El número negro es la posición en el PDF final.</p>
       <ul class="sets" id="sets"><li class="empty">Todavía no hay archivos.</li></ul>
+      <p class="total" id="total"></p>
+      <div class="row"><button class="btn" id="reset" type="button">Restablecer orden</button></div>
       <ul class="msgs" id="msgs"></ul>
     </div>
 
     <div class="step">
       <button class="btn main" id="go" type="button" disabled>Generar PDF</button>
       <p class="status" id="status"></p>
-      <a class="btn fallback" id="fallback">Abrir el PDF generado</a>
+      <a class="btn fallback" id="fallback">Descargar de nuevo</a>
     </div>
   </div>
 
@@ -120,74 +142,93 @@ h1{font-size:clamp(28px,6vw,40px);line-height:1.05;margin:0 0 6px;font-weight:80
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js"></script>
 <script>
 {
   const $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const NOMBRE = {factura:'Factura', guia:'Guía', cond:'Conduce'};
+  const TIPOS = ['factura','guia','cond'];
 
-  // Estado: cada archivo clasificado
-  // {file, tipo:'factura'|'guia'|'cond', guia:Number|null, semana:Number|null}
+  // Cada archivo: {id, file, tipo, guia, semana, pages, thumb, error}
   let items = [];
-  let leyendo = 0;
+  let nextId = 1;
+  let orden = [];               // orden de los juegos (números de guía)
+  const docOrden = new Map();   // guía -> ['factura','guia','cond'] en el orden elegido
+  let cola = Promise.resolve();
+  let pendientes = 0;
   let semanaManual = false;
   let lastUrl = null;
+  let sortables = [];
 
   if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc =
     'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
-  // Número de guía en el nombre: bloque de 4+ dígitos junto a GUIA / COND
   function numCercaDe(nombre, palabra){
-    const re = new RegExp('(\\d{4,})[^\\d]*' + palabra, 'i');
-    const m = nombre.match(re);
+    const m = nombre.match(new RegExp('(\\d{4,})[^\\d]*' + palabra, 'i'));
     if (m) return parseInt(m[1], 10);
     const todos = nombre.match(/\d{4,}/g);
     return todos ? parseInt(todos[todos.length-1], 10) : null;
   }
 
-  async function textoPDF(file){
-    const buf = await file.arrayBuffer();
-    const pdf = await pdfjsLib.getDocument({data: buf}).promise;
-    let t = '';
-    for (let i = 1; i <= pdf.numPages; i++){
-      const pg = await pdf.getPage(i);
-      const c = await pg.getTextContent();
-      t += c.items.map(x => x.str).join(' ') + '\n';
-    }
-    return t;
-  }
-
-  async function agregar(lista){
+  function agregar(lista){
     for (const file of lista){
       if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') continue;
       if (items.some(x => x.file.name === file.name && x.file.size === file.size)) continue;
       const n = file.name;
-      const it = {file, tipo:null, guia:null, semana:null, error:null};
+      const it = {id: nextId++, file, tipo:'factura', guia:null, semana:null, pages:0, thumb:null, error:null};
       if (/gu[ií]a/i.test(n)) { it.tipo = 'guia'; it.guia = numCercaDe(n, 'gu[ií]a'); }
       else if (/cond/i.test(n)) { it.tipo = 'cond'; it.guia = numCercaDe(n, 'cond'); }
-      else it.tipo = 'factura';
       items.push(it);
-      if (it.tipo === 'factura') leerFactura(it);
+      pendientes++;
+      cola = cola.then(() => procesar(it));   // uno a la vez para no saturar el teléfono
     }
     render();
   }
 
-  async function leerFactura(it){
-    leyendo++; render();
+  // Lee el PDF: texto (solo facturas), número de páginas y miniatura de la página 1
+  async function procesar(it){
     try {
-      const t = await textoPDF(it.file);
-      const m = t.match(/Gu[ií]a\s*Remisi[oó]n\s*:?\s*([\d\s\-]+\d)/i);
-      if (m) it.guia = parseInt(m[1].replace(/\s/g,'').split('-').pop(), 10);
-      else it.error = 'no tiene el campo “Guía Remisión”';
-      const s = t.match(/SEMANA\s+(\d{1,2})/i);
-      if (s) it.semana = parseInt(s[1], 10);
+      const pdf = await pdfjsLib.getDocument({data: await it.file.arrayBuffer()}).promise;
+      it.pages = pdf.numPages;
+      if (it.tipo === 'factura'){
+        let t = '';
+        for (let i = 1; i <= pdf.numPages; i++){
+          const c = await (await pdf.getPage(i)).getTextContent();
+          t += c.items.map(x => x.str).join(' ') + '\n';
+        }
+        const m = t.match(/Gu[ií]a\s*Remisi[oó]n\s*:?\s*([\d\s\-]+\d)/i);
+        if (m) it.guia = parseInt(m[1].replace(/\s/g,'').split('-').pop(), 10);
+        else it.error = 'no tiene el campo “Guía Remisión”';
+        const s = t.match(/SEMANA\s+(\d{1,2})/i);
+        if (s) it.semana = parseInt(s[1], 10);
+        if (!semanaManual && it.semana && !$('semana').value) $('semana').value = it.semana;
+      }
+      const pg = await pdf.getPage(1);
+      const v1 = pg.getViewport({scale:1});
+      const vp = pg.getViewport({scale: 260 / v1.width});
+      const cv = document.createElement('canvas');
+      cv.width = vp.width; cv.height = vp.height;
+      await pg.render({canvasContext: cv.getContext('2d'), viewport: vp}).promise;
+      it.thumb = cv.toDataURL('image/jpeg', 0.75);
+      pdf.destroy();
     } catch (e) {
       it.error = 'no se pudo leer el PDF';
     }
-    leyendo--;
-    if (!semanaManual && it.semana && !$('semana').value) $('semana').value = it.semana;
-    render();
+    pendientes--;
+    // Si solo cambió la miniatura, actualizarla sin redibujar todo (no interrumpe un arrastre)
+    const img = document.getElementById('th-' + it.id);
+    if (img && it.tipo !== 'factura') { pintarThumb(img, it); actualizarTotales(); }
+    else render();
   }
 
+  function pintarThumb(box, it){
+    box.innerHTML = it.thumb ? `<img alt="" src="${it.thumb}">` : `<span class="ld">${it.error ? 'Error' : 'Cargando…'}</span>`;
+    const cap = box.parentElement.querySelector('.cap span');
+    if (cap && it.pages) cap.textContent = it.pages + (it.pages === 1 ? ' pág.' : ' págs.');
+  }
+
+  // Agrupa por guía y respeta el orden elegido por el usuario
   function juegos(){
     const map = new Map();
     for (const it of items){
@@ -195,36 +236,89 @@ h1{font-size:clamp(28px,6vw,40px);line-height:1.05;margin:0 0 6px;font-weight:80
       if (!map.has(it.guia)) map.set(it.guia, {factura:null, guia:null, cond:null});
       map.get(it.guia)[it.tipo] = it;
     }
-    return [...map.entries()].sort((a,b) => a[0]-b[0]);
+    orden = orden.filter(g => map.has(g));
+    const nuevos = [...map.keys()].filter(g => !orden.includes(g)).sort((a,b) => a-b);
+    for (const g of nuevos){
+      const i = orden.findIndex(x => x > g);   // inserta en su lugar numérico
+      i < 0 ? orden.push(g) : orden.splice(i, 0, g);
+    }
+    for (const g of map.keys()) if (!docOrden.has(g)) docOrden.set(g, [...TIPOS]);
+    return orden.map(g => [g, map.get(g), docOrden.get(g)]);
+  }
+
+  function secuencia(){
+    const out = [];
+    for (const [, j, tipos] of juegos()) for (const t of tipos) if (j[t]) out.push(j[t]);
+    return out;
   }
 
   function render(){
+    sortables.forEach(s => s.destroy()); sortables = [];
     const js = juegos();
     const sem = parseInt($('semana').value, 10);
+    let pos = 0;
+
+    $('sets').innerHTML = js.length ? js.map(([g, j, tipos], idx) => {
+      const docs = tipos.map(t => {
+        const it = j[t];
+        if (!it) return `<div class="doc miss" data-t="${t}"><div class="thumb">Falta</div><div class="cap"><b>${NOMBRE[t]}</b></div></div>`;
+        pos++;
+        const pg = it.pages ? `${it.pages} ${it.pages === 1 ? 'pág.' : 'págs.'}` : '';
+        return `<div class="doc" data-t="${t}"><span class="ord">${pos}</span>
+          <div class="thumb" id="th-${it.id}">${it.thumb ? `<img alt="" src="${it.thumb}">` : `<span class="ld">${it.error ? 'Error' : 'Cargando…'}</span>`}</div>
+          <div class="cap"><b>${NOMBRE[t]}</b><span>${pg}</span></div></div>`;
+      }).join('');
+      return `<li class="set" data-g="${esc(g)}">
+        <div class="set-head">
+          <span class="grip" title="Arrastrar juego" aria-label="Arrastrar juego">⠿</span>
+          <span class="pos">${idx+1}.</span><span class="num">Guía ${esc(g)}</span><span class="sp"></span>
+          <button class="mini" type="button" data-mv="-1" data-g="${esc(g)}" aria-label="Subir juego" ${idx === 0 ? 'disabled' : ''}>↑</button>
+          <button class="mini" type="button" data-mv="1" data-g="${esc(g)}" aria-label="Bajar juego" ${idx === js.length-1 ? 'disabled' : ''}>↓</button>
+        </div>
+        <div class="docs" data-g="${esc(g)}">${docs}</div></li>`;
+    }).join('') : `<li class="empty">${pendientes ? 'Leyendo archivos…' : 'Todavía no hay archivos.'}</li>`;
+
+    // Arrastrar juegos completos
+    if (window.Sortable && js.length > 1){
+      sortables.push(Sortable.create($('sets'), {
+        handle:'.grip', animation:150, ghostClass:'ghost', chosenClass:'drag',
+        onEnd(){ orden = [...$('sets').children].map(li => +li.dataset.g); render(); }
+      }));
+    }
+    // Arrastrar documentos dentro de cada juego
+    if (window.Sortable){
+      document.querySelectorAll('.docs').forEach(el => {
+        sortables.push(Sortable.create(el, {
+          animation:150, ghostClass:'ghost', chosenClass:'drag', delay:120, delayOnTouchOnly:true,
+          onEnd(){ docOrden.set(+el.dataset.g, [...el.children].map(d => d.dataset.t)); render(); }
+        }));
+      });
+    }
+
+    // Avisos
     const msgs = [];
-
-    $('sets').innerHTML = js.length ? js.map(([g, j]) => {
-      const chip = (k, txt) => `<span class="chip ${j[k] ? 'ok' : 'no'}">${j[k] ? '✓' : '✗'} ${txt}</span>`;
-      const fact = j.factura ? esc(j.factura.file.name) : 'sin factura';
-      return `<li class="set"><span class="num">${esc(g)}</span>
-        <div class="docs">${chip('factura','Factura')}${chip('guia','Guía')}${chip('cond','Conduce')}</div>
-        <span class="fname">${fact}</span></li>`;
-    }).join('') : `<li class="empty">${leyendo ? 'Leyendo facturas…' : 'Todavía no hay archivos.'}</li>`;
-
     for (const [g, j] of js){
-      const f = ['factura','guia','cond'].filter(k => !j[k]).map(k => ({factura:'factura',guia:'guía',cond:'conduce'})[k]);
+      const f = TIPOS.filter(k => !j[k]).map(k => NOMBRE[k].toLowerCase());
       if (f.length) msgs.push(`Guía ${g}: falta ${f.join(', ')}.`);
       if (j.factura && j.factura.semana && sem && j.factura.semana !== sem)
         msgs.push(`La factura de la guía ${g} dice SEMANA ${j.factura.semana}, pero escribiste ${sem}.`);
     }
-    for (const it of items) if (it.error) msgs.push(`${it.file.name}: ${it.error}. Se omitirá.`);
+    for (const it of items) if (it.error) msgs.push(`${it.file.name}: ${it.error}.`);
     for (const it of items) if (it.tipo !== 'factura' && it.guia == null) msgs.push(`${it.file.name}: no se encontró el número de guía en el nombre.`);
-    if (leyendo) msgs.unshift(`Leyendo ${leyendo} factura(s)…`);
-
+    if (pendientes) msgs.unshift(`Leyendo ${pendientes} archivo(s)…`);
     $('msgs').innerHTML = msgs.map(m => `<li>${esc(m)}</li>`).join('');
-    const listo = js.length && !leyendo && sem > 0;
+    actualizarTotales();
+  }
+
+  function actualizarTotales(){
+    const sem = parseInt($('semana').value, 10);
+    const seq = secuencia();
+    const pags = seq.reduce((a, it) => a + (it.pages || 0), 0);
+    $('total').textContent = seq.length ? `${seq.length} documentos · ${pags || '…'} páginas en total` : '';
+    const listo = seq.length && !pendientes && sem > 0;
     $('go').disabled = !listo;
     $('go').textContent = sem > 0 ? `Generar PALACIOS #${sem}.pdf` : 'Generar PDF';
+    $('reset').style.display = seq.length ? '' : 'none';
   }
 
   async function generar(){
@@ -233,21 +327,14 @@ h1{font-size:clamp(28px,6vw,40px);line-height:1.05;margin:0 0 6px;font-weight:80
     const st = $('status');
     st.className = 'status'; st.textContent = 'Uniendo documentos…';
     $('go').disabled = true;
-    $('fallback').style.display = 'none';
     try {
       const out = await PDFLib.PDFDocument.create();
-      for (const [, j] of juegos()){
-        for (const k of ['factura','guia','cond']){
-          if (!j[k]) continue;
-          const src = await PDFLib.PDFDocument.load(await j[k].file.arrayBuffer(), {ignoreEncryption:true});
-          const pages = await out.copyPages(src, src.getPageIndices());
-          pages.forEach(p => out.addPage(p));
-        }
+      for (const it of secuencia()){
+        const src = await PDFLib.PDFDocument.load(await it.file.arrayBuffer(), {ignoreEncryption:true});
+        (await out.copyPages(src, src.getPageIndices())).forEach(p => out.addPage(p));
       }
-      const bytes = await out.save();
-      const blob = new Blob([bytes], {type:'application/pdf'});
-      const total = out.getPageCount();
-      descargar(blob, nombre, total);
+      const blob = new Blob([await out.save()], {type:'application/pdf'});
+      await descargar(blob, nombre, out.getPageCount());
     } catch (e) {
       st.className = 'status err';
       st.textContent = 'No se pudo generar el PDF. Revisa que los archivos no estén dañados.';
@@ -255,7 +342,19 @@ h1{font-size:clamp(28px,6vw,40px);line-height:1.05;margin:0 0 6px;font-weight:80
     $('go').disabled = false;
   }
 
-  function descargar(blob, nombre, total){
+  async function descargar(blob, nombre, total){
+    const st = $('status');
+    // Dentro de Claude se usa su sistema de descargas; fuera, la descarga normal del navegador
+    const dl = window.claude ? await claude.use('downloads') : null;
+    if (dl){
+      try {
+        await dl.save({filename: nombre, data: blob});
+        st.className = 'status ok'; st.textContent = `Listo: ${nombre} (${total} páginas).`;
+        return;
+      } catch (e) {
+        if (e && e.code === 'declined'){ st.className = 'status'; st.textContent = 'Descarga cancelada. Puedes volver a intentarlo.'; return; }
+      }
+    }
     if (lastUrl) URL.revokeObjectURL(lastUrl);
     lastUrl = URL.createObjectURL(blob);
     const a = $('fallback');
@@ -263,33 +362,36 @@ h1{font-size:clamp(28px,6vw,40px);line-height:1.05;margin:0 0 6px;font-weight:80
     a.textContent = `Descargar de nuevo ${nombre}`;
     a.style.display = 'inline-flex';
     a.click();
-    $('status').className = 'status ok';
-    $('status').textContent = `Listo: ${nombre} (${total} páginas).`;
-  }
-  function mostrarEnlace(blob, nombre, total){
-    if (lastUrl) URL.revokeObjectURL(lastUrl);
-    lastUrl = URL.createObjectURL(blob);
-    const a = $('fallback');
-    a.href = lastUrl; a.download = nombre; a.target = '_blank';
-    a.textContent = `Descargar ${nombre}`;
-    a.style.display = 'inline-flex';
-    $('status').className = 'status ok';
-    $('status').textContent = `PDF generado (${total} páginas). Usa el botón para guardarlo.`;
+    st.className = 'status ok'; st.textContent = `Listo: ${nombre} (${total} páginas).`;
   }
 
+  // Eventos
   $('files').addEventListener('change', e => { agregar([...e.target.files]); e.target.value = ''; });
   const drop = $('drop');
   ['dragenter','dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
   ['dragleave','drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
   drop.addEventListener('drop', e => agregar([...e.dataTransfer.files]));
   $('semana').addEventListener('input', () => { semanaManual = true; render(); });
-  $('clear').addEventListener('click', () => { items = []; $('status').textContent = ''; $('fallback').style.display = 'none'; render(); });
+  $('sets').addEventListener('click', e => {
+    const b = e.target.closest('[data-mv]');
+    if (!b) return;
+    const g = +b.dataset.g, i = orden.indexOf(g), k = i + (+b.dataset.mv);
+    if (k < 0 || k >= orden.length) return;
+    [orden[i], orden[k]] = [orden[k], orden[i]];
+    render();
+  });
+  $('reset').addEventListener('click', () => { orden = []; docOrden.clear(); render(); });
+  $('clear').addEventListener('click', () => {
+    items = []; orden = []; docOrden.clear();
+    $('status').textContent = ''; $('fallback').style.display = 'none'; render();
+  });
   $('go').addEventListener('click', generar);
 
   if (!window.pdfjsLib || !window.PDFLib){
     $('status').className = 'status err';
     $('status').textContent = 'No se cargaron las librerías. Revisa tu conexión y recarga la página.';
   }
+  render();
 }
 </script>
 </body>
