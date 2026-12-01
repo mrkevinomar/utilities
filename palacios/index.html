@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unir PDFs PALACIOS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: herramienta de oficina, directa, sin adornos, para cualquiera en el teléfono.
+IDEA: una carpeta manila de despacho donde se apilan factura, guía y conduce.
+PICTURE: la propia herramienta: la carpeta con los juegos apilados y su estado.
+COLOUR and TYPE: manila #e9d3a0 de fondo, tinta #1d1a16, sello rojo #c2361f. Archivo.
+LAYOUT: una columna tranquila: semana, adjuntar, juegos, botón grande.
+*/
+:root{color-scheme:light dark;
+  --bg:light-dark(#efe2bf,#1b1813);
+  --card:light-dark(#fffaf0,#272219);
+  --ink:light-dark(#1d1a16,#f3ead6);
+  --muted:light-dark(#6b604c,#b5a88d);
+  --line:light-dark(#d9c79c,#3d352a);
+  --stamp:light-dark(#c2361f,#f0705a);
+  --ok:light-dark(#2f6b3a,#7fcf8d);
+  --warn:light-dark(#9a5b00,#f2b356)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+
+.wrap{max-width:720px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,14px) 64px}
+h1{font-size:clamp(28px,6vw,40px);line-height:1.05;margin:0 0 6px;font-weight:800;text-wrap:balance}
+.sub{color:var(--muted);margin:0 0 24px}
+
+/* carpeta */
+.folder{position:relative;background:var(--card);border:1px solid var(--line);border-radius:4px 14px 14px 14px;padding:22px clamp(16px,3vw,28px);box-shadow:0 10px 0 -4px var(--line),0 18px 30px -18px rgba(0,0,0,.35)}
+.folder::before{content:"";position:absolute;top:-16px;left:-1px;width:150px;height:17px;background:var(--card);border:1px solid var(--line);border-bottom:0;border-radius:10px 10px 0 0}
+
+.step{padding:18px 0;border-bottom:1px dashed var(--line)}
+.step:first-child{padding-top:4px}
+.step:last-child{border-bottom:0;padding-bottom:4px}
+.lbl{display:block;font-weight:600;margin-bottom:8px}
+.hint{color:var(--muted);font-size:14px;margin:6px 0 0}
+
+.week{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.week span{font-weight:800;font-size:22px}
+.week input{width:110px;font:800 22px Archivo,sans-serif;padding:8px 12px;border:2px solid var(--ink);border-radius:8px;background:transparent;color:var(--ink)}
+
+.drop{display:block;border:2px dashed var(--muted);border-radius:12px;padding:26px 16px;text-align:center;cursor:pointer;transition:background .15s,border-color .15s}
+.drop:hover,.drop.over{border-color:var(--stamp);background:color-mix(in srgb,var(--stamp) 7%,transparent)}
+.drop strong{display:block;font-size:18px}
+.drop input{position:absolute;width:1px;height:1px;opacity:0}
+.drop:focus-within{outline:3px solid var(--stamp);outline-offset:2px}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 18px;border-radius:10px;border:2px solid var(--ink);background:transparent;color:var(--ink);font:600 16px Archivo,sans-serif;cursor:pointer}
+.btn:focus-visible{outline:3px solid var(--stamp);outline-offset:2px}
+.btn.main{width:100%;background:var(--stamp);border-color:var(--stamp);color:#fff;font-size:18px;font-weight:800;min-height:56px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+
+/* juegos */
+.sets{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.set{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:10px}
+.num{grid-row:span 2;font-weight:800;font-size:20px;font-variant-numeric:tabular-nums}
+.docs{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:13px;padding:3px 9px;border-radius:99px;border:1px solid currentColor;white-space:nowrap}
+.chip.ok{color:var(--ok)}
+.chip.no{color:var(--stamp);border-style:dashed}
+.fname{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.empty{color:var(--muted);text-align:center;padding:14px 0}
+
+.msgs{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.msgs li{font-size:14px;padding:8px 12px;border-radius:8px;background:color-mix(in srgb,var(--warn) 12%,transparent);color:var(--ink);border-left:4px solid var(--warn)}
+.status{margin:12px 0 0;font-size:15px;min-height:1.5em}
+.status.ok{color:var(--ok);font-weight:600}
+.status.err{color:var(--stamp);font-weight:600}
+.fallback{display:none;margin-top:10px}
+.foot{color:var(--muted);font-size:13px;margin-top:22px;text-align:center}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Unir factura, guía y conduce</h1>
+  <p class="sub">Adjunta los PDFs de la semana y descarga un solo archivo listo para enviar.</p>
+
+  <div class="folder">
+    <div class="step">
+      <label class="lbl" for="semana">1. Número de semana</label>
+      <div class="week"><span>PALACIOS #</span><input id="semana" type="number" inputmode="numeric" min="1" max="53" placeholder="39"></div>
+      <p class="hint" id="semHint">Se completa solo si la factura dice “SEMANA”.</p>
+    </div>
+
+    <div class="step">
+      <span class="lbl">2. Adjuntar los PDFs</span>
+      <label class="drop" id="drop">
+        <input id="files" type="file" accept="application/pdf,.pdf" multiple>
+        <strong>Toca para elegir los archivos</strong>
+        <span class="hint">o arrástralos aquí · facturas, guías (…GUIA) y conduces (…COND)</span>
+      </label>
+      <div class="row"><button class="btn" id="clear" type="button">Vaciar lista</button></div>
+    </div>
+
+    <div class="step">
+      <span class="lbl">3. Revisar juegos</span>
+      <ul class="sets" id="sets"><li class="empty">Todavía no hay archivos.</li></ul>
+      <ul class="msgs" id="msgs"></ul>
+    </div>
+
+    <div class="step">
+      <button class="btn main" id="go" type="button" disabled>Generar PDF</button>
+      <p class="status" id="status"></p>
+      <a class="btn fallback" id="fallback">Abrir el PDF generado</a>
+    </div>
+  </div>
+
+  <p class="foot">Los archivos se procesan en tu dispositivo; no se suben a ningún servidor.</p>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  // Estado: cada archivo clasificado
+  // {file, tipo:'factura'|'guia'|'cond', guia:Number|null, semana:Number|null}
+  let items = [];
+  let leyendo = 0;
+  let semanaManual = false;
+  let lastUrl = null;
+
+  if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc =
+    'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+  // Número de guía en el nombre: bloque de 4+ dígitos junto a GUIA / COND
+  function numCercaDe(nombre, palabra){
+    const re = new RegExp('(\\d{4,})[^\\d]*' + palabra, 'i');
+    const m = nombre.match(re);
+    if (m) return parseInt(m[1], 10);
+    const todos = nombre.match(/\d{4,}/g);
+    return todos ? parseInt(todos[todos.length-1], 10) : null;
+  }
+
+  async function textoPDF(file){
+    const buf = await file.arrayBuffer();
+    const pdf = await pdfjsLib.getDocument({data: buf}).promise;
+    let t = '';
+    for (let i = 1; i <= pdf.numPages; i++){
+      const pg = await pdf.getPage(i);
+      const c = await pg.getTextContent();
+      t += c.items.map(x => x.str).join(' ') + '\n';
+    }
+    return t;
+  }
+
+  async function agregar(lista){
+    for (const file of lista){
+      if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') continue;
+      if (items.some(x => x.file.name === file.name && x.file.size === file.size)) continue;
+      const n = file.name;
+      const it = {file, tipo:null, guia:null, semana:null, error:null};
+      if (/gu[ií]a/i.test(n)) { it.tipo = 'guia'; it.guia = numCercaDe(n, 'gu[ií]a'); }
+      else if (/cond/i.test(n)) { it.tipo = 'cond'; it.guia = numCercaDe(n, 'cond'); }
+      else it.tipo = 'factura';
+      items.push(it);
+      if (it.tipo === 'factura') leerFactura(it);
+    }
+    render();
+  }
+
+  async function leerFactura(it){
+    leyendo++; render();
+    try {
+      const t = await textoPDF(it.file);
+      const m = t.match(/Gu[ií]a\s*Remisi[oó]n\s*:?\s*([\d\s\-]+\d)/i);
+      if (m) it.guia = parseInt(m[1].replace(/\s/g,'').split('-').pop(), 10);
+      else it.error = 'no tiene el campo “Guía Remisión”';
+      const s = t.match(/SEMANA\s+(\d{1,2})/i);
+      if (s) it.semana = parseInt(s[1], 10);
+    } catch (e) {
+      it.error = 'no se pudo leer el PDF';
+    }
+    leyendo--;
+    if (!semanaManual && it.semana && !$('semana').value) $('semana').value = it.semana;
+    render();
+  }
+
+  function juegos(){
+    const map = new Map();
+    for (const it of items){
+      if (it.guia == null) continue;
+      if (!map.has(it.guia)) map.set(it.guia, {factura:null, guia:null, cond:null});
+      map.get(it.guia)[it.tipo] = it;
+    }
+    return [...map.entries()].sort((a,b) => a[0]-b[0]);
+  }
+
+  function render(){
+    const js = juegos();
+    const sem = parseInt($('semana').value, 10);
+    const msgs = [];
+
+    $('sets').innerHTML = js.length ? js.map(([g, j]) => {
+      const chip = (k, txt) => `<span class="chip ${j[k] ? 'ok' : 'no'}">${j[k] ? '✓' : '✗'} ${txt}</span>`;
+      const fact = j.factura ? esc(j.factura.file.name) : 'sin factura';
+      return `<li class="set"><span class="num">${esc(g)}</span>
+        <div class="docs">${chip('factura','Factura')}${chip('guia','Guía')}${chip('cond','Conduce')}</div>
+        <span class="fname">${fact}</span></li>`;
+    }).join('') : `<li class="empty">${leyendo ? 'Leyendo facturas…' : 'Todavía no hay archivos.'}</li>`;
+
+    for (const [g, j] of js){
+      const f = ['factura','guia','cond'].filter(k => !j[k]).map(k => ({factura:'factura',guia:'guía',cond:'conduce'})[k]);
+      if (f.length) msgs.push(`Guía ${g}: falta ${f.join(', ')}.`);
+      if (j.factura && j.factura.semana && sem && j.factura.semana !== sem)
+        msgs.push(`La factura de la guía ${g} dice SEMANA ${j.factura.semana}, pero escribiste ${sem}.`);
+    }
+    for (const it of items) if (it.error) msgs.push(`${it.file.name}: ${it.error}. Se omitirá.`);
+    for (const it of items) if (it.tipo !== 'factura' && it.guia == null) msgs.push(`${it.file.name}: no se encontró el número de guía en el nombre.`);
+    if (leyendo) msgs.unshift(`Leyendo ${leyendo} factura(s)…`);
+
+    $('msgs').innerHTML = msgs.map(m => `<li>${esc(m)}</li>`).join('');
+    const listo = js.length && !leyendo && sem > 0;
+    $('go').disabled = !listo;
+    $('go').textContent = sem > 0 ? `Generar PALACIOS #${sem}.pdf` : 'Generar PDF';
+  }
+
+  async function generar(){
+    const sem = parseInt($('semana').value, 10);
+    const nombre = `PALACIOS #${sem}.pdf`;
+    const st = $('status');
+    st.className = 'status'; st.textContent = 'Uniendo documentos…';
+    $('go').disabled = true;
+    $('fallback').style.display = 'none';
+    try {
+      const out = await PDFLib.PDFDocument.create();
+      for (const [, j] of juegos()){
+        for (const k of ['factura','guia','cond']){
+          if (!j[k]) continue;
+          const src = await PDFLib.PDFDocument.load(await j[k].file.arrayBuffer(), {ignoreEncryption:true});
+          const pages = await out.copyPages(src, src.getPageIndices());
+          pages.forEach(p => out.addPage(p));
+        }
+      }
+      const bytes = await out.save();
+      const blob = new Blob([bytes], {type:'application/pdf'});
+      const total = out.getPageCount();
+      descargar(blob, nombre, total);
+    } catch (e) {
+      st.className = 'status err';
+      st.textContent = 'No se pudo generar el PDF. Revisa que los archivos no estén dañados.';
+    }
+    $('go').disabled = false;
+  }
+
+  function descargar(blob, nombre, total){
+    if (lastUrl) URL.revokeObjectURL(lastUrl);
+    lastUrl = URL.createObjectURL(blob);
+    const a = $('fallback');
+    a.href = lastUrl; a.download = nombre;
+    a.textContent = `Descargar de nuevo ${nombre}`;
+    a.style.display = 'inline-flex';
+    a.click();
+    $('status').className = 'status ok';
+    $('status').textContent = `Listo: ${nombre} (${total} páginas).`;
+  }
+  function mostrarEnlace(blob, nombre, total){
+    if (lastUrl) URL.revokeObjectURL(lastUrl);
+    lastUrl = URL.createObjectURL(blob);
+    const a = $('fallback');
+    a.href = lastUrl; a.download = nombre; a.target = '_blank';
+    a.textContent = `Descargar ${nombre}`;
+    a.style.display = 'inline-flex';
+    $('status').className = 'status ok';
+    $('status').textContent = `PDF generado (${total} páginas). Usa el botón para guardarlo.`;
+  }
+
+  $('files').addEventListener('change', e => { agregar([...e.target.files]); e.target.value = ''; });
+  const drop = $('drop');
+  ['dragenter','dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave','drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+  drop.addEventListener('drop', e => agregar([...e.dataTransfer.files]));
+  $('semana').addEventListener('input', () => { semanaManual = true; render(); });
+  $('clear').addEventListener('click', () => { items = []; $('status').textContent = ''; $('fallback').style.display = 'none'; render(); });
+  $('go').addEventListener('click', generar);
+
+  if (!window.pdfjsLib || !window.PDFLib){
+    $('status').className = 'status err';
+    $('status').textContent = 'No se cargaron las librerías. Revisa tu conexión y recarga la página.';
+  }
+}
+</script>
+</body>
+</html>
